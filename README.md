@@ -92,3 +92,7 @@ Aplikasi mengelompokkan status titik pengamatan menjadi tiga tingkat prioritas (
 3. **Leaflet 1.9.4** — *An open-source JavaScript library for interactive maps* (`https://leafletjs.com/`).
 4. **OpenStreetMap Contributors** — *Peta Dasar Standar* (`https://www.openstreetmap.org/copyright`).
 5. **Esri ArcGIS World Street Map & World Imagery** — *Lapisan Peta Jalan & Citra Satelit* (`https://server.arcgisonline.com/`).
+
+## 7. Tautan Proyek
+- Website (Vercel): azharrrr.vercel.app
+- Kode Sumber (GitHub): https://github.com/laodemuhammadadzhar-art/azharrrr
