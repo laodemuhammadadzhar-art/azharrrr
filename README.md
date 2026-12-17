@@ -94,5 +94,5 @@ Aplikasi mengelompokkan status titik pengamatan menjadi tiga tingkat prioritas (
 5. **Esri ArcGIS World Street Map & World Imagery** — *Lapisan Peta Jalan & Citra Satelit* (`https://server.arcgisonline.com/`).
 
 ## 7. Tautan Proyek
-- Website (Vercel): azharrrr.vercel.app
+- Website (Vercel): [azharrrr.vercel.app](https://azharrrr.vercel.app)
 - Kode Sumber (GitHub): https://github.com/laodemuhammadadzhar-art/azharrrr
