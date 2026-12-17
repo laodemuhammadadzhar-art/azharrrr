@@ -17,16 +17,16 @@ Aplikasi web peta interaktif untuk **Manajer Wilayah** dalam memantau status lok
 ## 2. Tangkapan Layar
 
 ### Tampilan Utama Desktop (Ringkasan Wilayah & Peta Interaktif)
-![Tampilan Utama Desktop](docs/screenshots/desktop-overview.png)
+![Tampilan Utama Desktop](desktop-overview.png)
 
 ### Detail Popup Lokasi & Fokus Peta
-![Popup Detail Lokasi Semarang](docs/screenshots/desktop-popup-semarang.png)
+![Popup Detail Lokasi Semarang](desktop-popup-semarang.png)
 
 ### Dialog Sumber Koordinat & Panduan Status
-![Modal Sumber Data](docs/screenshots/modal-sumber-data.png)
+![Modal Sumber Data](modal-sumber-data.png)
 
 ### Tampilan Responsif Mobile
-![Tampilan Mobile](docs/screenshots/mobile-view.png)
+![Tampilan Mobile](mobile-view.png)
 
 ---
 
