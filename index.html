@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Lokasi Pengamatan — Dasbor Manajer Wilayah</title>
+  <meta
+    name="description"
+    content="Aplikasi web peta interaktif Peta Lokasi Pengamatan untuk pemantauan status wilayah dan tindak lanjut Manajer Wilayah."
+  />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Application Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Peta Lokasi Pengamatan</h1>
+          <p class="brand-subtitle">Dasbor Pemantauan Wilayah — Manajer Wilayah</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="btn-fit-all"
+          class="btn btn-secondary"
+          title="Sesuaikan tampilan peta untuk menampilkan seluruh titik terpilih"
+        >
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span>Tampilkan Semua</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-open-sources"
+          class="btn btn-outline"
+          title="Sumber & Panduan"
+          aria-label="Sumber & Panduan"
+          aria-haspopup="dialog"
+          aria-controls="sources-modal"
+        >
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Sumber &amp; Panduan</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-toggle-sidebar"
+          class="btn btn-primary mobile-only"
+          aria-expanded="true"
+          aria-controls="sidebar-panel"
+        >
+          <span>Lihat Peta</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      <!-- Sidebar: Summary, Filters, Location List -->
+      <aside id="sidebar-panel" class="sidebar" aria-label="Panel Kontrol Manajer Wilayah">
+        <!-- Quick Summary KPI Cards -->
+        <section class="sidebar-section summary-section" aria-label="Ringkasan Cepat Status Lokasi">
+          <div class="section-header-row">
+            <h2 class="section-title">Ringkasan Cakupan Wilayah</h2>
+            <span class="sync-badge" id="last-sync-label">Data Termutakhir</span>
+          </div>
+
+          <div class="kpi-grid" id="kpi-grid">
+            <button type="button" class="kpi-card kpi-total active" data-status-filter="all">
+              <span class="kpi-label">Total Titik</span>
+              <span class="kpi-value" id="count-total">0</span>
+            </button>
+            <button type="button" class="kpi-card kpi-normal" data-status-filter="normal">
+              <span class="kpi-label">
+                <span class="status-dot dot-normal"></span>Normal
+              </span>
+              <span class="kpi-value" id="count-normal">0</span>
+            </button>
+            <button type="button" class="kpi-card kpi-waspada" data-status-filter="waspada">
+              <span class="kpi-label">
+                <span class="status-dot dot-waspada"></span>Waspada
+              </span>
+              <span class="kpi-value" id="count-waspada">0</span>
+            </button>
+            <button type="button" class="kpi-card kpi-kritis" data-status-filter="kritis">
+              <span class="kpi-label">
+                <span class="status-dot dot-kritis"></span>Kritis
+              </span>
+              <span class="kpi-value" id="count-kritis">0</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Search & Filter Controls -->
+        <section class="sidebar-section filter-section" aria-label="Pencarian dan Filter Lokasi">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Cari nama lokasi, kode, atau provinsi..."
+              aria-label="Cari lokasi pengamatan"
+            />
+          </div>
+
+          <div class="filter-controls-row">
+            <div class="filter-chips" role="group" aria-label="Filter berdasarkan status">
+              <button type="button" class="chip active" data-filter-status="all">Semua</button>
+              <button type="button" class="chip chip-normal" data-filter-status="normal">Normal</button>
+              <button type="button" class="chip chip-waspada" data-filter-status="waspada">Waspada</button>
+              <button type="button" class="chip chip-kritis" data-filter-status="kritis">Kritis</button>
+            </div>
+          </div>
+
+          <div class="region-filter-row">
+            <label for="region-select" class="sr-only">Filter Wilayah</label>
+            <select id="region-select" class="region-select" aria-label="Filter berdasarkan wilayah">
+              <option value="all">Semua Wilayah</option>
+              <option value="Wilayah Barat">Wilayah Barat</option>
+              <option value="Wilayah Tengah">Wilayah Tengah</option>
+              <option value="Wilayah Timur">Wilayah Timur</option>
+            </select>
+
+            <button type="button" id="btn-reset-filters" class="btn-link" hidden>
+              Reset Filter
+            </button>
+          </div>
+        </section>
+
+        <!-- Filtered Location List -->
+        <section class="sidebar-list-wrapper" aria-label="Daftar Lokasi Pengamatan">
+          <div class="list-meta-bar">
+            <span id="list-result-count">Menampilkan 0 lokasi</span>
+            <span class="sort-hint">Urutan: Prioritas Status</span>
+          </div>
+
+          <ul id="location-list" class="location-list"></ul>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <p class="empty-title">Tidak ada lokasi yang cocok</p>
+            <p class="empty-desc">Coba ubah kata kunci pencarian atau pilih filter status lain.</p>
+            <button type="button" id="btn-empty-reset" class="btn btn-secondary btn-sm">
+              Tampilkan Semua Lokasi
+            </button>
+          </div>
+        </section>
+
+        <!-- Compact Source Notice Footer -->
+        <footer class="sidebar-footer">
+          <div class="source-note-mini">
+            <span class="source-note-label">Sumber Koordinat:</span>
+            <span>Direktori Stasiun BMKG &amp; Referensi Geografis Terverifikasi</span>
+            <button type="button" id="btn-footer-sources" class="btn-link-inline">Lihat detail</button>
+          </div>
+        </footer>
+      </aside>
+
+      <!-- Map Canvas Container -->
+      <section class="map-workspace" aria-label="Peta Interaktif Lokasi Pengamatan">
+        <div id="map" class="map-canvas"></div>
+
+        <!-- Floating Map Legend -->
+        <div class="map-legend" aria-label="Legenda Status Pengamatan">
+          <h3 class="legend-title">Legenda Status</h3>
+          <ul class="legend-list">
+            <li class="legend-item">
+              <span class="legend-marker marker-normal"></span>
+              <span>Normal / Aktif</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-marker marker-waspada"></span>
+              <span>Perlu Perhatian / Waspada</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-marker marker-kritis"></span>
+              <span>Kritis / Tindak Lanjut</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Floating Active Selection Quick Pill (helpful on mobile / small screens) -->
+        <div id="active-focus-banner" class="active-focus-banner" hidden>
+          <div class="focus-banner-info">
+            <span class="focus-banner-label">Fokus Aktif:</span>
+            <strong id="focus-banner-name">—</strong>
+          </div>
+          <button type="button" id="btn-clear-focus" class="btn-icon-close" aria-label="Tutup fokus">&times;</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sources & Manager Guide Modal -->
+  <div id="sources-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sources-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="sources-modal-title" class="modal-title">Sumber Koordinat &amp; Catatan Referensi Data</h2>
+          <p class="modal-subtitle">Transparansi titik koordinat, peta dasar, dan panduan status untuk Manajer Wilayah</p>
+        </div>
+        <button type="button" id="btn-close-modal" class="btn-close-modal" aria-label="Tutup jendela">&times;</button>
+      </div>
+
+      <div class="modal-body" id="sources-modal-body">
+        <!-- Populated dynamically from DATA_SOURCES & OBSERVATION_LOCATIONS -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-modal-ok" class="btn btn-primary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Modular Application Scripts (defer preserves execution order and works on both http:// and file://) -->
+  <script defer src="js/data/locations.js"></script>
+  <script defer src="js/modules/mapManager.js"></script>
+  <script defer src="js/modules/uiManager.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
